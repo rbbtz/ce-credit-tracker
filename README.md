@@ -14,7 +14,7 @@ The clinicians are synthetic and the course records are invented. This is a port
 
 Clinicians renew their licenses by completing continuing education. Counting the hours is the easy part. The rules around the hours are what catch people:
 
-- A Texas physician can log 50 hours against a requirement of 48 and still fall short, because none of them covered pain and opioid prescribing.
+- A Texas physician can log 50 hours against a requirement of 48 and still fall short, because the pain and opioid course due that period is missing.
 - A New York pharmacist can complete 50 hours and have only 38 count, because self-study stops counting at 22.
 - A newly licensed California nurse owes none of the usual 30 hours but still owes one hour on implicit bias.
 
@@ -59,8 +59,12 @@ Four licenses, each checked against its source on December 22, 2026. They live i
 |---|---|---|---|---|
 | Physician, California | 50 | 2 years | Geriatric medicine, for some primary care physicians | [Medical Board of California](https://www.mbc.ca.gov/Licensees/Continuing_Education) |
 | Registered nurse, California | 30 | 2 years | Implicit bias, for new licensees | [Board of Registered Nursing](https://rn.ca.gov/licensees/ce-renewal.shtml) |
-| Pharmacist, New York | 45 | 3 years | 23 live hours, 3 hours on reducing medication errors | [NYS Education Department](https://www.op.nysed.gov/professions/pharmacist/continuing-education) |
-| Physician, Texas | 48 | 2 years | 24 formal hours, ethics, pain, human trafficking, carried hours | [Texas Medical Board](https://www.tmb.texas.gov/apply-renew/physician/continuing-education-requirements-physicians) |
+| Pharmacist, New York | 45 | 3 years | 23 live hours, 3 hours on medication errors, 3 hours on compounding | [NYS Education Department](https://www.op.nysed.gov/professions/pharmacist/continuing-education) |
+| Physician, Texas | 48 | 2 years | 24 formal hours, ethics, pain, human trafficking, nutrition, forensic evidence, carried hours | [Texas Medical Board](https://www.tmb.texas.gov/apply-renew/physician/continuing-education-requirements-for-physicians) |
+
+**Rules change, so they carry dates.** Texas adds a nutrition hour for licenses that expire on or after May 31, 2027. The tracker applies it by renewal date, so a physician renewing that April does not owe it and one renewing that June does.
+
+**Some rules depend on the person.** Emergency physicians in Texas and new nurses in California owe different courses from their colleagues. Checkboxes on each record switch those rules on.
 
 ## How FHIR fits
 
@@ -69,6 +73,10 @@ Clinicians come from the [SMART Health IT sandbox](https://r4.smarthealthit.org)
 **FHIR R4 has no resource for education credit.** A license fits `Practitioner.qualification`. Each certificate is a document, so the export writes it as a `DocumentReference` with the hours in an extension. That extension is my own and not a published standard.
 
 **The sandbox is open to anyone.** While building this I found visitor records whose names contained script tags meant to test for injection. The page writes every name as plain text, and the snapshot script accepts only records with the sandbox's own synthetic data tag.
+
+## What already exists
+
+Texas has required license holders to track their education through [CE Broker](https://www.tmb.texas.gov/apply-renew/physician/continuing-education-requirements-for-physicians) since September 2026. I have not compared the two feature by feature. This project works through one part of the problem in the open: explaining to a coordinator why a clinician with enough hours can still be short.
 
 ## Decisions and tradeoffs
 
@@ -88,7 +96,7 @@ These are proposed measures. The project has not been tested with users yet.
 ## What I would do next
 
 1. Watch five credentialing coordinators run their current process and test the status names with them.
-2. Add rule versions with effective dates. Texas proposed new required topics in July 2026, and a clinician's rules depend on their renewal period.
+2. Work out from license history which periodic courses are due. Today the coordinator checks a box.
 3. Read course certificates automatically, with a person confirming each one.
 
 ## Run it
@@ -115,7 +123,7 @@ src/fhir.js             FHIR search, FHIR export, CSV export
 src/app.js              interface
 data/                   synthetic clinicians and invented course records
 scripts/snapshot.py     saves clinicians from the sandbox
-test/                   16 tests covering the rules, dates, statuses and exports
+test/                   19 tests covering the rules, dates, statuses and exports
 ```
 
 Built with JavaScript, Python, HTML and CSS, with no frameworks.
