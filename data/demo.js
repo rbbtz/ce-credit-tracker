@@ -8,9 +8,9 @@
     { license: 'CA-RN', renewsIn: 38, credits: [
       [770, 'Wound assessment and documentation', 8, 1, 0], [560, 'Sepsis recognition on the medical floor', 6, 1, 1],
       [310, 'Safe patient handling', 4, 1, 1], [95, 'Diabetes education update', 12, 1, 0]] },
-    { license: 'TX-MD', renewsIn: 61, credits: [
+    { license: 'TX-MD', renewsIn: 61, flags: ['painDue'], credits: [
       [600, 'Annual internal medicine review', 22, 1, 1], [420, 'Hospital grand rounds series', 18, 0, 1],
-      [240, 'Professional boundaries in practice', 2, 1, 0, ['ethics']], [70, 'Heart failure management', 8, 1, 0]] },
+      [240, 'Professional boundaries in practice', 2, 1, 0, ['ethics']], [70, 'Heart failure and nutrition', 8, 1, 0, ['nutrition']]] },
     { license: 'NY-RPH', renewsIn: 410, credits: [
       [520, 'Anticoagulation therapy', 6, 1, 1], [330, 'Look-alike and sound-alike drugs', 3, 1, 0, ['med-errors']], [120, 'Immunization update', 5, 1, 0]] },
     { license: 'CA-MD', renewsIn: 240, credits: [
@@ -21,12 +21,12 @@
       [560, 'Primary care conference', 25, 1, 1], [380, 'Falls and frailty in older adults', 6, 1, 0, ['geriatric']],
       [200, 'Dermatology for primary care', 12, 1, 0], [33, 'Hypertension update', 9, 1, 1]] },
     { license: 'NY-RPH', renewsIn: 72, credits: [
-      [900, 'Sterile compounding', 10, 1, 1], [700, 'Drug interactions self-study', 18, 1, 0], [430, 'Preventing dispensing errors', 4, 1, 0, ['med-errors']],
+      [900, 'Sterile compounding', 10, 1, 1, ['compounding']], [700, 'Drug interactions self-study', 18, 1, 0], [430, 'Preventing dispensing errors', 4, 1, 0, ['med-errors']],
       [260, 'Oncology pharmacy self-study', 12, 1, 0], [80, 'New drug approvals', 6, 1, 1]] },
     { license: 'CA-RN', renewsIn: 300, credits: [
       [400, 'Critical care course', 18, 1, 1], [230, 'Pain assessment', 6, 1, 0, ['pain']], [45, 'Mentoring new nurses', 6, 1, 1]] },
     { license: 'TX-MD', renewsIn: 190, carriedIn: 10, credits: [
-      [480, 'Surgical skills workshop', 24, 1, 1], [350, 'Ethics case conference', 2, 1, 1, ['ethics']],
+      [480, 'Surgical skills workshop', 24, 1, 1], [350, 'Ethics case conference', 2, 1, 1, ['ethics']], [270, 'Nutrition after surgery', 1, 1, 0, ['nutrition']],
       [160, 'Pain management after surgery', 4, 1, 0, ['pain']], [30, 'Morbidity and mortality rounds', 9, 0, 1]] },
     { license: 'CA-RN', renewsIn: 150, flags: ['newLicense'], credits: [[90, 'New graduate residency seminar', 4, 1, 1]] },
     { license: 'CA-MD', renewsIn: -12, credits: [
