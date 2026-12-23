@@ -139,3 +139,15 @@ test('exports: CSV cells cannot run as formulas, FHIR holds every counted course
   assert.equal(b.entry.length, 2);
   assert.equal(b.entry[1].resource.extension[0].valueDecimal, 5);
 });
+
+const E = require('../src/engine.js'), F = require('../src/fhir.js');
+test('the suggested courses finish the renewal for everyone on the sample roster', () => {
+  for (const c of buildRoster(PRACTITIONERS, TODAY, addDays)) { const rule = RULES[c.license], p = E.plan(rule, c, c.credits, TODAY), r = evaluate(rule, c, [...c.credits, ...p], TODAY); assert.ok(r.complete, c.name); if (evaluate(rule, c, c.credits, TODAY).complete) assert.equal(p.length, 0); }
+});
+test('the plan never asks for more hours than the largest single shortfall needs', () => { const p = E.plan(RULES['TX-MD'], { renewal: '2026-12-31', flags: ['painDue'] }, [], TODAY), sum = p.reduce((a, c) => a + c.hours, 0); assert.equal(sum, 48); });
+test('an exported record can be read back in', () => {
+  const c = { id: 'x', name: 'Ana Ruiz', license: 'TX-MD', renewal: '2026-12-31', flags: [], credits: [credit(2, { title: '=Pain, "safely"', topics: ['pain', 'ethics'], live: true }), credit(3, { formal: false })] }, rule = RULES['TX-MD'], r = evaluate(rule, c, c.credits, TODAY), back = F.fromCsv(toCsv(c, rule, r, TOPICS), TOPICS);
+  assert.equal(back.skipped, 0); assert.deepEqual(back.credits, c.credits.map(({ title, date, hours, live, formal, topics }) => ({ title, date, hours, live, formal, topics })));
+  assert.ok(F.fromCsv('a,b\n1,2', TOPICS).error);
+});
+test('the calendar entry lands on the renewal date', () => { const c = { id: 'x', name: 'Ana, Ruiz', renewal: '2026-12-31', credits: [] }; const s = E.icsFor(c, RULES['CA-MD'], evaluate(RULES['CA-MD'], c, [], TODAY)); assert.ok(s.includes('DTSTART;VALUE=DATE:20261231') && s.includes('SUMMARY:Ana\\, Ruiz')); });
