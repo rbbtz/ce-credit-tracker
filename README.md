@@ -4,7 +4,7 @@
 
 [Open the live demo](https://rbbtz.github.io/ce-credit-tracker/)
 
-![Roster of clinicians with their renewal status](docs/screenshot.png)
+![Wall of clinician licenses stamped with their renewal status, under a timeline](docs/screenshot.png)
 
 The clinicians are synthetic and the course records are invented. This is a portfolio project. Do not use it to decide a real renewal.
 
@@ -39,6 +39,16 @@ A spreadsheet with a column for total hours misses all three. All three are in t
 | "Check by hand" list | States which rules the tracker does not evaluate |
 | CSV download | Boards audit, and the coordinator has to produce the record |
 | FHIR download and clinician search | Connects to the standard that health systems use to exchange data |
+| Renewal timeline | Everyone on one line by renewal date, so a crowded month is visible early |
+| Look ahead slider | Moves the date up to a year forward to show who slips if nobody takes another course |
+| Shortest way to finish | Turns a gap into a list of courses, because "3 hours short" does not say what to book |
+| Reminders to copy | One note per person, with the gap and the link to the rule |
+| Calendar file | Adds the renewal date with a 90-day warning |
+| Course import from CSV | Reads back the same file the tracker exports |
+
+## How the design works
+
+The page looks like a wall of professional licenses, because that is what the coordinator is protecting. Status is an ink stamp on the license. Red is used only for licenses that are past due or close to it. The body type is Public Sans, the typeface made for United States government sites.
 
 ### Status definitions
 
@@ -119,11 +129,11 @@ python3 scripts/snapshot.py
 index.html              the page
 src/rules.js            renewal rules with sources
 src/engine.js           status logic, no page or network code
-src/fhir.js             FHIR search, FHIR export, CSV export
+src/fhir.js             FHIR search and export, CSV import and export
 src/app.js              interface
 data/                   synthetic clinicians and invented course records
 scripts/snapshot.py     saves clinicians from the sandbox
-test/                   19 tests covering the rules, dates, statuses and exports
+test/                   tests covering the rules, dates, statuses and exports
 ```
 
 Built with JavaScript, Python, HTML and CSS, with no frameworks.
