@@ -4,6 +4,8 @@
  *
  * requirement.match   which credits count: { formal, live, topics }
  * requirement.when    applies only if the license carries this flag
+ * requirement.unless  does not apply if the license carries this flag
+ * requirement.renewalFrom  applies to licenses that expire on or after this date
  * rule.caps           the most hours a kind of credit can add to the total
  * rule.byHand         real requirements this engine does not evaluate
  */
@@ -50,7 +52,8 @@
       caps: [{ match: { live: false }, hours: 22, label: 'self-study' }],
       requirements: [
         { id: 'live', label: 'Live', hours: 23, match: { live: true }, note: 'At least 23 of the 45 hours must be live.' },
-        { id: 'med-errors', label: 'Reducing medication errors', hours: 3, match: { topics: ['med-errors'] }, note: 'Live or self-study.' }
+        { id: 'med-errors', label: 'Reducing medication errors', hours: 3, match: { topics: ['med-errors'] }, note: 'Live or self-study.' },
+        { id: 'compounding', label: 'Pharmaceutical compounding', hours: 3, match: { topics: ['compounding'] }, note: 'Live or self-study.' }
       ],
       flags: {},
       byHand: ['Pharmacists certified in collaborative drug therapy management have added education requirements.'],
@@ -70,24 +73,35 @@
         { id: 'formal', label: 'Formal (Category 1)', hours: 24, match: { formal: true }, unless: 'newLicense' },
         { id: 'ethics', label: 'Ethics', hours: 2, match: { formal: true, topics: ['ethics', 'pain', 'trafficking'] }, unless: 'newLicense',
           note: 'Pain and human trafficking courses may count here too.' },
-        { id: 'pain', label: 'Pain and opioid prescribing', hours: 2, match: { formal: true, topics: ['pain'] }, unless: 'newLicense' },
+        { id: 'pain', label: 'Pain and opioid prescribing', hours: 2, match: { formal: true, topics: ['pain'] }, when: 'painDue',
+          note: 'For direct patient care. Due within a year of licensure, again by the second renewal, then every fourth renewal.' },
         { id: 'trafficking', label: 'Human trafficking prevention', hours: 1, match: { formal: true, topics: ['trafficking'] }, when: 'traffickingDue',
-          note: 'Due in the first renewal period after licensure and every third period after that.' }
+          note: 'For direct patient care. Due in the first renewal period after licensure, then every third renewal.' },
+        { id: 'nutrition', label: 'Nutrition and metabolic health', hours: 1, match: { topics: ['nutrition'] }, renewalFrom: '2027-05-31', unless: 'newLicense',
+          note: 'New for licenses that expire on or after May 31, 2027. Formal or informal.' },
+        { id: 'forensic', label: 'Forensic evidence collection', hours: 2, match: { topics: ['forensic'] }, when: 'emergencyCare', renewalFrom: '2027-05-31',
+          note: 'For emergency and urgent care, starting with licenses that expire May 31, 2027. Formal or informal.' }
       ],
-      flags: { newLicense: 'First registration (exempt)', traffickingDue: 'Human trafficking course due this period' },
+      flags: {
+        painDue: 'Pain and opioid course due this period', traffickingDue: 'Human trafficking course due this period',
+        emergencyCare: 'Treats patients in an emergency room or urgent care', newLicense: 'First registration, shorter than 24 months (exempt)'
+      },
       byHand: [
-        'The human trafficking course must be on the state health agency\'s approved list.',
-        'In July 2026 the board proposed adding forensic evidence collection and nutrition topics. Check whether the rule was adopted.'
+        'Human trafficking and forensic evidence courses must be on the state\'s approved lists.',
+        'Physicians who provide obstetric care owe a one-time course on pregnancy-related emergencies.',
+        'Board certification, residency and fellowship can satisfy some requirements.',
+        'Carried hours count toward the total here. The board applies them by category.'
       ],
       recordYears: null,
-      source: 'https://www.tmb.texas.gov/apply-renew/physician/continuing-education-requirements-physicians',
+      source: 'https://www.tmb.texas.gov/apply-renew/physician/continuing-education-requirements-for-physicians',
       checked: '2026-12-22'
     }
   };
 
   const TOPICS = {
     ethics: 'Ethics', pain: 'Pain and opioid prescribing', trafficking: 'Human trafficking prevention',
-    geriatric: 'Geriatric medicine', 'implicit-bias': 'Implicit bias', 'med-errors': 'Reducing medication errors'
+    geriatric: 'Geriatric medicine', 'implicit-bias': 'Implicit bias', 'med-errors': 'Reducing medication errors',
+    compounding: 'Pharmaceutical compounding', nutrition: 'Nutrition and metabolic health', forensic: 'Forensic evidence collection'
   };
 
   const api = { RULES, TOPICS };

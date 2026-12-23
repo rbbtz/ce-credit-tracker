@@ -69,7 +69,8 @@ form.add .wide { grid-column: 1 / -1; }
 input:not([type=checkbox]), select { width: 100%; padding: 9px 10px; border: 1px solid #8089a6; border-radius: 4px; background: #fff; }
 .checks { display: flex; flex-wrap: wrap; gap: 6px 18px; border: 0; padding: 0; margin: 0; }
 .checks legend { font-weight: 500; padding: 0; margin-bottom: 4px; }
-.checks input { accent-color: var(--blue); width: 18px; height: 18px; vertical-align: -3px; margin: 0 6px 0 0; }
+.flags label { display: block; padding: 4px 0; }
+.checks input, .flags input { accent-color: var(--blue); width: 18px; height: 18px; vertical-align: -3px; margin: 0 6px 0 0; }
 form button:not(.quiet), .exports button { background: var(--ink); color: #fff; border: 0; border-radius: 4px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
 form button:not(.quiet):hover, .exports button:hover { background: var(--blue); }
 .exports { display: flex; flex-wrap: wrap; gap: 10px; }

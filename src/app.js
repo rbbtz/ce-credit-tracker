@@ -1,7 +1,7 @@
 /* The page. All text goes in through textContent, because names can come from a public server. */
 (function () {
   const { RULES, TOPICS, PRACTITIONERS, STATUS, ORDER, buildRoster, evaluate, nextStep, addDays, hours, search, toBundle, toCsv } = window.CE;
-  const KEY = 'ce-credit-tracker-v1';
+  const KEY = 'ce-credit-tracker-v2';
   const $ = (id) => document.getElementById(id);
 
   function localToday() {
@@ -104,6 +104,11 @@
       r.total.required ? requirement('All hours', r.total.earned, r.total.required, r.total.missing, notes.join(' '), r.expected)
         : el('div', { class: 'req' }, el('p', { text: 'Exempt from the hour total this period.' })),
       ...r.requirements.map((q) => requirement(q.label, q.earned, q.required, q.missing, q.note)),
+      ...(Object.keys(rule.flags).length ? [el('h3', { text: 'This clinician' }), el('div', { class: 'flags' }, ...Object.entries(rule.flags).map(([key, label]) =>
+        el('label', {}, el('input', { type: 'checkbox', checked: c.flags.includes(key), 'data-flag': key, on: { change: (e) => {
+          c.flags = e.target.checked ? [...c.flags, key] : c.flags.filter((f) => f !== key);
+          save(); render(); document.querySelector(`[data-flag="${key}"]`).focus({ preventScroll: true });
+        } } }), label)))] : []),
       el('h3', { text: 'Check by hand' }),
       el('ul', { class: 'hand fine' }, ...rule.byHand.map((t) => el('li', { text: t }))),
       el('p', { class: 'fine' }, 'Rule source: ', el('a', { href: rule.source, target: '_blank', rel: 'noopener', text: rule.board }), `, checked ${niceDate(rule.checked)}.`),

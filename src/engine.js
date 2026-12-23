@@ -55,7 +55,8 @@
     const total = { earned, required, missing: round(Math.max(0, required - earned)) };
 
     const requirements = rule.requirements
-      .filter((r) => (!r.when || flags.includes(r.when)) && (!r.unless || !flags.includes(r.unless)))
+      .filter((r) => (!r.when || flags.includes(r.when)) && (!r.unless || !flags.includes(r.unless))
+        && (!r.renewalFrom || license.renewal >= r.renewalFrom))
       .map((r) => {
         const got = sum(counted.filter((c) => matches(c, r.match)));
         return { id: r.id, label: r.label, note: r.note, earned: got, required: r.hours, missing: round(Math.max(0, r.hours - got)) };
