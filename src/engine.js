@@ -93,7 +93,28 @@
     return `Needs ${result.topicsMissing.map((r) => `${hours(r.missing)} of ${lower(r.label)}`).join(' and ')}`;
   }
 
-  const api = { evaluate, nextStep, addDays, addMonths, daysBetween, hours, STATUS, ORDER };
+  /*
+   * The shortest list of courses that would finish this renewal. Topics and formats come first, because a course that
+   * fills one also adds to the total. Whatever is still missing after that is open choice.
+   */
+  function plan(rule, license, credits, today) {
+    const date = today <= license.renewal ? today : license.renewal, added = [];
+    const now = () => evaluate(rule, license, [...credits, ...added], today);
+    const add = (hours_, extra) => added.push({ id: `plan-${added.length}`, title: 'Planned', date, hours: hours_, formal: true, live: true, topics: [], ...extra });
+    for (let guard = 0; guard < 20; guard++) {
+      const r = now(); if (r.complete) break;
+      const topic = r.topicsMissing.map((m) => ({ m, def: rule.requirements.find((q) => q.id === m.id) })).sort((a, b) => (b.def.match.topics ? 1 : 0) - (a.def.match.topics ? 1 : 0) || (a.def.match.topics?.length || 9) - (b.def.match.topics?.length || 9))[0];
+      if (topic) add(topic.m.missing, { topics: topic.def.match.topics ? [topic.def.match.topics[0]] : [], label: topic.m.label }); else add(r.total.missing, { label: 'Any subject' });
+    }
+    return added;
+  }
+  // A calendar entry with a reminder 90 days before.
+  function icsFor(clinician, rule, result) {
+    const d = result.renewal.replace(/-/g, ''), esc = (s) => String(s).replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r?\n/g, '\\n');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CE Credit Tracker//EN', 'BEGIN:VEVENT', `UID:${clinician.id}-${d}@ce-credit-tracker`, `DTSTAMP:${d}T000000Z`, `DTSTART;VALUE=DATE:${d}`, `SUMMARY:${esc(`${clinician.name}: license renewal due`)}`, `DESCRIPTION:${esc(`${rule.label}. ${nextStep(result)}.`)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:License renewal in 90 days', 'TRIGGER:-P90D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+  }
+
+  const api = { plan, icsFor, evaluate, nextStep, addDays, addMonths, daysBetween, hours, STATUS, ORDER };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.CE = Object.assign(root.CE || {}, api);
 })(typeof globalThis !== 'undefined' ? globalThis : this);

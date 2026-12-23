@@ -1,15 +1,16 @@
 /* The page. All text goes in through textContent, because names can come from a public server. */
 (function () {
-  const { RULES, TOPICS, PRACTITIONERS, STATUS, ORDER, buildRoster, evaluate, nextStep, addDays, hours, search, toBundle, toCsv } = window.CE;
-  const KEY = 'ce-credit-tracker-v2';
+  const { RULES, TOPICS, PRACTITIONERS, STATUS, ORDER, buildRoster, evaluate, plan, icsFor, nextStep, addDays, daysBetween, hours, search, toBundle, toCsv, fromCsv, csvCell } = window.CE;
+  const KEY = 'ce-credit-tracker-v3';
   const $ = (id) => document.getElementById(id);
 
   function localToday() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
-  const today = localToday();
-  const fresh = () => buildRoster(PRACTITIONERS, today, addDays);
+  const actual = localToday();
+  let today = actual; // moves forward when someone looks ahead
+  const fresh = () => buildRoster(PRACTITIONERS, actual, addDays);
 
   function load() {
     try {
@@ -20,9 +21,8 @@
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(roster)); } catch (e) { /* changes last until the page closes */ } }
 
-  let roster = load();
-  let filter = 'all';
-  let selected = null;
+
+  let roster = load(), filter = 'all', selected = null;
 
   function el(tag, props, ...children) {
     const node = document.createElement(tag);
@@ -37,6 +37,7 @@
   }
   const niceDate = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const dueText = (n) => n < 0 ? `${-n} ${n === -1 ? 'day' : 'days'} past renewal` : n === 0 ? 'Renews today' : `Renews in ${n} ${n === 1 ? 'day' : 'days'}`;
+  const URGENT = ['overdue', 'risk', 'topic', 'behind'];
 
   function track(earned, required, expected) {
     const share = required ? Math.min(100, (earned / required) * 100) : 100;
@@ -52,34 +53,48 @@
   function render() {
     const all = evaluated();
     if (!all.some((x) => x.c.id === selected)) selected = all[0].c.id;
-
-    const needs = all.filter((x) => ['overdue', 'risk', 'topic', 'behind'].includes(x.r.status)).length;
-    $('headline').textContent = needs
-      ? `${needs} of ${all.length} clinicians need attention to keep their licenses current`
-      : `All ${all.length} clinicians are ready or on pace to renew`;
+    const needs = all.filter((x) => URGENT.includes(x.r.status)).length, ahead = today !== actual;
+    $('headline').textContent = needs ? `${needs} of ${all.length} licenses ${ahead ? `would need attention by ${niceDate(today)}` : 'need attention'}` : `All ${all.length} licenses are ready or on pace to renew`;
+    $('aheadtext').textContent = ahead ? `If nobody takes another course, this is the roster on ${niceDate(today)}` : 'Look ahead: what happens if nobody takes another course?';
+    timeline(all);
 
     const present = ORDER.filter((s) => all.some((x) => x.r.status === s));
     if (filter !== 'all' && !present.includes(filter)) filter = 'all';
     $('filters').replaceChildren(...['all', ...present].map((s) => el('button', {
-      type: 'button', 'aria-pressed': String(filter === s), 'data-filter': s,
-      text: s === 'all' ? `All ${all.length}` : `${STATUS[s]} ${all.filter((x) => x.r.status === s).length}`,
+      type: 'button', 'aria-pressed': String(filter === s), 'data-filter': s, text: s === 'all' ? `All ${all.length}` : `${STATUS[s]} ${all.filter((x) => x.r.status === s).length}`,
       on: { click: () => { filter = s; render(); document.querySelector(`[data-filter="${s}"]`).focus(); } }
     })));
-
-    $('rows').replaceChildren(...all.filter((x) => filter === 'all' || x.r.status === filter).map(({ c, rule, r }) => el('li', {},
-      el('button', { type: 'button', class: 'row', 'aria-pressed': String(c.id === selected), 'data-id': c.id, on: { click: () => choose(c.id) } },
-        el('b', { text: c.name }), el('span', { class: `status s-${r.status}`, text: STATUS[r.status] }),
-        el('span', { class: 'lic', text: rule.label }), el('span', { class: 'due', text: dueText(r.daysLeft) }),
-        r.total.required ? track(r.total.earned, r.total.required, r.expected) : null,
-        el('span', { class: 'need', text: r.total.required ? `${r.total.earned} of ${hours(r.total.required)}. ${nextStep(r)}.` : `Exempt from the hour total this period. ${nextStep(r)}.` })))));
-
+    $('rows').replaceChildren(...all.filter((x) => filter === 'all' || x.r.status === filter).map(({ c, rule, r }) => { const [kind, state] = rule.label.split(', '); return el('li', {},
+      el('button', { type: 'button', class: 'license', 'aria-pressed': String(c.id === selected), 'data-id': c.id, on: { click: () => choose(c.id) } },
+        el('span', { class: 'state', text: `State of ${state}` }), el('b', { text: c.name }), el('span', { class: 'kind', text: kind }), el('span', { class: `stamp s-${r.status}`, text: STATUS[r.status] }),
+        r.total.required ? track(r.total.earned, r.total.required, r.expected) : el('span', { class: 'track none', 'aria-hidden': 'true' }),
+        el('span', { class: 'need', text: !r.total.missing && r.topicsMissing.length ? `Missing ${r.topicsMissing.map((q) => q.label.toLowerCase()).join(', ')}` : `${r.total.earned} of ${hours(r.total.required)}` }), el('span', { class: 'due', text: `Expires ${niceDate(c.renewal)}` }))); }));
     renderDetail(all.find((x) => x.c.id === selected));
+  }
+
+  // Everyone on one line, placed by renewal date.
+  function timeline(all) {
+    const from = addDays(actual, -45), span = Math.min(1200, Math.max(420, ...all.map((x) => daysBetween(from, x.c.renewal) + 95))), X = (iso) => Math.max(0.6, Math.min(99, (daysBetween(from, iso) / span) * 100)), rows = [];
+    const marks = []; for (let m = 0; m < span / 30.4 + 1; m += 3) { const d = new Date(`${from}T12:00:00`), q = new Date(d.getFullYear(), d.getMonth() + 1 + m, 1, 12), iso = `${q.getFullYear()}-${String(q.getMonth() + 1).padStart(2, '0')}-01`; if (daysBetween(from, iso) < span) { const s = el('span', { class: 'month', text: q.toLocaleDateString('en-US', { month: 'short', year: q.getMonth() < 3 || m === 0 ? 'numeric' : undefined }) }); s.style.left = `${X(iso)}%`; marks.push(s); } }
+    const pins = [...all].sort((a, b) => a.c.renewal.localeCompare(b.c.renewal)).map(({ c, r }) => { const x = X(c.renewal); let k = rows.findIndex((end) => x - end > 11.5); if (k < 0) { k = rows.length; rows.push(0); } rows[k] = x; const b = el('button', { type: 'button', class: `pin s-${r.status}`, 'aria-pressed': String(c.id === selected), 'aria-label': `${c.name}, ${STATUS[r.status]}, renews ${niceDate(c.renewal)}`, on: { click: () => choose(c.id) } }, el('i'), c.name.split(' ').slice(-1)[0]); b.style.left = `${x}%`; b.style.top = `${34 + k * 32}px`; return b; });
+    const now = el('span', { class: 'now', text: today === actual ? 'Today' : niceDate(today) }); now.style.left = `${X(today)}%`;
+    const t = $('timeline'); t.style.height = `${50 + rows.length * 32}px`; t.replaceChildren(...marks, now, ...pins);
   }
 
   function choose(id) {
     selected = id; render();
-    if (window.matchMedia('(max-width: 860px)').matches) $('detail').focus();
+    if (window.matchMedia('(max-width: 980px)').matches) $('detail').focus();
     else document.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+  }
+
+  const describe = (k) => `${hours(k.hours)}: ${k.label.toLowerCase() === 'live' ? 'any live course' : k.label === 'Any subject' ? 'any accepted subject' : k.label.toLowerCase()}`;
+  const reminder = ({ c, rule, r }) => { const p = plan(rule, c, c.credits, today); return `Hi ${c.name.split(' ')[0]},\n\nYour license (${rule.label}) ${r.daysLeft < 0 ? 'was due' : 'is due'} for renewal on ${niceDate(c.renewal)}. To finish, you need:\n${p.map((k) => `- ${describe(k)}`).join('\n')}\n\nPlease send me each certificate when you complete a course. The board's rules are at ${rule.source}`; };
+  async function copy(text, where, ok) { try { await navigator.clipboard.writeText(text); where.textContent = ok; } catch (e) { where.textContent = 'Your browser blocked copying'; } setTimeout(() => { where.textContent = ''; }, 3500); }
+  // The shortest route to renewal, with a note ready to send.
+  function planned(c, rule, r) {
+    if (r.complete) return el('div', { class: 'plan' }, el('h3', { text: 'Nothing left to do' }), el('p', { text: 'Every tracked requirement is met.' }));
+    const p = plan(rule, c, c.credits, today), out = el('span', { role: 'status' });
+    return el('div', { class: 'plan' }, el('h3', { text: 'Shortest way to finish' }), el('ul', {}, ...p.map((k) => el('li', { text: describe(k) }))), el('p', { class: 'fine', text: 'Formal, live courses are assumed because every board here accepts them.' }), el('button', { type: 'button', text: 'Copy a reminder', on: { click: () => copy(reminder({ c, rule, r }), out, 'Copied') } }), ' ', out);
   }
 
   function requirement(label, earned, required, missing, note, expected) {
@@ -96,10 +111,12 @@
     for (const cap of r.capped) notes.push(`${hours(cap.over)} not counted: only ${cap.max} ${cap.label} hours are allowed.`);
 
     $('detail').replaceChildren(
+      el('p', { class: 'sealed' }, el('span', { class: `stamp s-${r.status}`, text: STATUS[r.status] })),
       el('h2', { text: c.name }),
       el('p', { text: rule.label }),
       el('p', { class: 'fine', text: `Renewal period: ${niceDate(r.start)} to ${niceDate(r.renewal)}` }),
-      el('p', { class: 'verdict' }, el('strong', { class: `s-${r.status}`, text: STATUS[r.status] }), `${nextStep(r)}. ${dueText(r.daysLeft)}.`),
+      el('p', { class: 'verdict' }, `${nextStep(r)}. ${dueText(r.daysLeft)}.`),
+      planned(c, rule, r),
       el('h3', { text: 'Requirements' }),
       r.total.required ? requirement('All hours', r.total.earned, r.total.required, r.total.missing, notes.join(' '), r.expected)
         : el('div', { class: 'req' }, el('p', { text: 'Exempt from the hour total this period.' })),
@@ -124,7 +141,10 @@
       el('p', { class: 'fine', text: rule.recordYears ? `This board requires proof to be kept for ${rule.recordYears} years.` : 'This board can request proof in a random audit.' }),
       el('div', { class: 'exports' },
         el('button', { type: 'button', text: 'Download CSV', on: { click: () => download(c, 'csv', 'text/csv', toCsv(c, rule, r, TOPICS)) } }),
-        el('button', { type: 'button', text: 'Download FHIR', on: { click: () => download(c, 'json', 'application/fhir+json', JSON.stringify(toBundle(c, rule, r), null, 2)) } }))
+        el('button', { type: 'button', text: 'Download FHIR', on: { click: () => download(c, 'json', 'application/fhir+json', JSON.stringify(toBundle(c, rule, r), null, 2)) } }),
+        el('button', { type: 'button', text: 'Add to calendar', on: { click: () => download(c, 'ics', 'text/calendar', icsFor(c, rule, r)) } }),
+        el('label', { class: 'file' }, 'Import courses (CSV)', el('input', { type: 'file', accept: '.csv,text/csv', on: { change: async (e) => { const f = e.target.files[0]; if (!f) return; const got = fromCsv(await f.text(), TOPICS); if (got.error) { $('imported').textContent = got.error; return; } got.credits.forEach((k, i) => c.credits.push({ id: `import-${Date.now()}-${i}`, ...k })); save(); render(); $('imported').textContent = `${got.credits.length} courses added${got.skipped ? `, ${got.skipped} rows skipped` : ''}.`; } } })),
+        el('span', { id: 'imported', role: 'status' }))
     );
   }
 
@@ -180,7 +200,10 @@
       out.replaceChildren(el('p', { class: 'error', text: 'The test server could not be reached. The roster above still works. Try the search again in a minute.' }));
     }
   });
-  $('reset').addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch (e) { /* nothing saved */ } roster = fresh(); filter = 'all'; selected = null; render(); });
+  $('ahead').oninput = (e) => { today = addDays(actual, Number(e.target.value)); render(); };
+  $('notes').onclick = () => { const list = evaluated().filter((x) => ['overdue', 'risk', 'topic'].includes(x.r.status)); copy(list.map(reminder).join('\n\n----------\n\n'), $('done'), `${list.length} reminders copied`); };
+  $('roster').onclick = () => { const rows = [['Clinician', 'License', 'Renews', 'Status', 'Hours earned', 'Hours required', 'Next step'], ...evaluated().map(({ c, rule, r }) => [c.name, rule.label, c.renewal, STATUS[r.status], r.total.earned, r.total.required, nextStep(r)])]; download({ name: 'roster' }, 'csv', 'text/csv', rows.map((x) => x.map(csvCell).join(',')).join('\r\n')); };
+  $('reset').addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch (e) { /* nothing saved */ } roster = fresh(); filter = 'all'; selected = null; today = actual; $('ahead').value = 0; render(); });
 
   render();
 })();

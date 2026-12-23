@@ -62,7 +62,19 @@
     return rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
   }
 
-  const api = { FHIR_BASE: BASE, displayName, search, toBundle, toCsv, csvCell };
+  // Reads back the same columns this tracker exports: Activity, Completed, Hours, Format, Type, Topics.
+  function fromCsv(text, topics) {
+    const rows = [[]]; let cell = '', q = false;
+    for (let i = 0; i < text.length; i++) { const c = text[i]; if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; } else if (c === '"') q = true; else if (c === ',') { rows[rows.length - 1].push(cell.trim()); cell = ''; } else if (c === '\n') { rows[rows.length - 1].push(cell.trim()); cell = ''; rows.push([]); } else if (c !== '\r') cell += c; }
+    rows[rows.length - 1].push(cell.trim());
+    const [head, ...body] = rows, col = (re) => head.findIndex((h) => re.test(h)), A = col(/activity|course|title/i), D = col(/completed|date/i), H = col(/hours|credits/i), F = col(/format/i), K = col(/^type/i), T = col(/topic/i);
+    if (A < 0 || D < 0 || H < 0) return { error: 'The file needs columns for the activity, the date completed and the hours.' };
+    const names = Object.entries(topics); let skipped = 0;
+    const credits = body.filter((r) => r.some(Boolean)).flatMap((r) => { const hours = Number(r[H]), title = (r[A] || '').replace(/^'(?=[=+\-@])/, '').slice(0, 120); if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(r[D] || '') || !(hours > 0 && hours <= 100)) { skipped++; return []; } return [{ title, date: r[D], hours, live: F >= 0 && /^live/i.test(r[F] || ''), formal: K < 0 || !/^informal/i.test(r[K] || ''), topics: T < 0 ? [] : (r[T] || '').split(';').map((x) => x.trim().toLowerCase()).flatMap((x) => names.filter(([, l]) => l.toLowerCase() === x).map(([k]) => k)) }]; });
+    return { credits, skipped };
+  }
+
+  const api = { fromCsv, FHIR_BASE: BASE, displayName, search, toBundle, toCsv, csvCell };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.CE = Object.assign(root.CE || {}, api);
 })(typeof globalThis !== 'undefined' ? globalThis : this);
