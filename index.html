@@ -7,13 +7,14 @@
 <meta name="description" content="See which clinicians will miss a license renewal, and which continuing education credit is missing.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%232b46c8'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://rbbtz.github.io/ce-credit-tracker/"><meta name="author" content="Rob Betz"><meta property="og:type" content="website"><meta property="og:title" content="CE Credit Tracker"><meta property="og:description" content="See which clinicians will miss a license renewal, and which continuing education credit is missing."><meta property="og:url" content="https://rbbtz.github.io/ce-credit-tracker/"><meta property="og:image" content="https://rbbtz.github.io/ce-credit-tracker/docs/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@400;700&family=Public+Sans:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <header><p class="name">CE Credit Tracker</p><h1 id="headline"></h1>
 <p class="about">Continuing education status for a sample clinic. The clinicians are synthetic and their courses are invented. Do not use it to decide a real renewal.</p></header>
-<section class="line" aria-label="Renewal timeline"><div class="scroll"><div id="timeline"></div></div>
+<section class="line" aria-label="Renewal timeline"><div class="scroll" tabindex="0" role="region" aria-label="Scrolls sideways on small screens"><div id="timeline"></div></div>
 <label class="ahead" for="ahead"><span id="aheadtext"></span><input type="range" id="ahead" min="0" max="365" step="5" value="0"></label></section>
 <main>
   <section class="roster" aria-label="Clinicians">
