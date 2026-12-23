@@ -42,29 +42,49 @@ test('new California nurse is exempt from 30 hours and still owes implicit bias'
 });
 
 test('New York pharmacist: self-study past 22 hours does not count', () => {
-  const r = run('NY-RPH', [credit(40, { topics: ['med-errors'] }), credit(10, { live: true })]);
+  const r = run('NY-RPH', [credit(40, { topics: ['med-errors', 'compounding'] }), credit(10, { live: true })]);
   assert.equal(r.total.earned, 32);
   assert.equal(r.capped[0].over, 18);
   assert.equal(req(r, 'live').missing, 13);
-  assert.equal(run('NY-RPH', [credit(22, { topics: ['med-errors'] }), credit(23, { live: true })]).complete, true);
+  assert.equal(run('NY-RPH', [credit(22, { topics: ['med-errors', 'compounding'] }), credit(23, { live: true })]).complete, true);
 });
 
 test('Texas physician: informal hours stop at 24 and never satisfy a topic', () => {
-  const r = run('TX-MD', [credit(30, { formal: false, topics: ['pain'] }), credit(20)]);
+  const r = run('TX-MD', [credit(30, { formal: false, topics: ['pain'] }), credit(20)], { flags: ['painDue'] });
   assert.equal(r.total.earned, 44);
   assert.equal(req(r, 'formal').missing, 4);
   assert.equal(req(r, 'pain').missing, 2);
 });
 
 test('Texas physician: a pain course also satisfies ethics', () => {
-  const r = run('TX-MD', [credit(46), credit(2, { topics: ['pain'] })]);
+  const r = run('TX-MD', [credit(46), credit(2, { topics: ['pain'] })], { flags: ['painDue'] });
   assert.equal(r.complete, true);
 });
 
 test('Texas physician: an ethics course does not satisfy pain', () => {
-  const r = run('TX-MD', [credit(46), credit(2, { topics: ['ethics'] })]);
+  const r = run('TX-MD', [credit(46), credit(2, { topics: ['ethics'] })], { flags: ['painDue'] });
   assert.equal(r.status, 'topic');
   assert.equal(nextStep(r), 'Needs 2 hours of pain and opioid prescribing');
+});
+
+test('New York pharmacist owes compounding as well as medication errors', () => {
+  const r = run('NY-RPH', [credit(45, { live: true, topics: ['med-errors'] })]);
+  assert.equal(nextStep(r), 'Needs 3 hours of pharmaceutical compounding');
+});
+
+test('Texas pain course is owed only when it is due', () => {
+  const credits = [credit(48, { topics: ['ethics'] })];
+  assert.equal(run('TX-MD', credits).complete, true);
+  assert.equal(req(run('TX-MD', credits, { flags: ['painDue'] }), 'pain').missing, 2);
+});
+
+test('new Texas topics start with licenses that expire May 31, 2027', () => {
+  const credits = [credit(48, { topics: ['ethics'] })];
+  const flags = ['emergencyCare'];
+  assert.equal(run('TX-MD', credits, { renewal: '2027-05-30', flags }).complete, true);
+  const r = run('TX-MD', credits, { renewal: '2027-05-31', flags });
+  assert.equal(req(r, 'nutrition').missing, 1);
+  assert.equal(req(r, 'forensic').missing, 2);
 });
 
 test('carried hours add to the Texas total only, and nowhere else', () => {
@@ -92,7 +112,9 @@ test('the sample roster shows every status on any date', () => {
 });
 
 test('every rule names a source and a date', () => {
-  for (const r of Object.values(RULES)) { assert.match(r.source, /^https:\/\//); assert.match(r.checked, /^\d{4}-\d\d-\d\d$/); }
+  for (const r of Object.values(RULES)) {
+    for (const q of r.requirements) { for (const f of [q.when, q.unless].filter(Boolean)) assert.ok(r.flags[f], f); for (const t of q.match.topics || []) assert.ok(TOPICS[t], t); }
+    assert.match(r.source, /^https:\/\//); assert.match(r.checked, /^\d{4}-\d\d-\d\d$/); }
 });
 
 test('names from the server handle missing parts', () => {
