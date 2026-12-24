@@ -88,7 +88,7 @@ Texas has required license holders to track their education through [CE Broker](
 
 ## How I would measure it
 
-These are proposed measures. The project has not been tested with users yet.
+These are proposed measures. The project has not been tested with users yet. A [test page](https://rbbtz.github.io/ce-credit-tracker/try.html) and a [test plan](docs/user-test.md) with a pass mark set in advance are ready.
 
 - **Outcome:** share of clinicians who meet every requirement 30 days before renewal
 - **Leading signal:** days between a gap first showing and a course being logged against it
@@ -96,7 +96,7 @@ These are proposed measures. The project has not been tested with users yet.
 
 ## What I would do next
 
-1. Watch five credentialing coordinators run their current process and test the status names with them.
+1. Run the [user test](docs/user-test.md) with five people who track renewals, then fix what it shows.
 2. Work out from license history which periodic courses are due. Today the coordinator checks a box.
 3. Read course certificates automatically, with a person confirming each one.
 
@@ -122,6 +122,7 @@ src/rules.js            renewal rules with sources
 src/engine.js           status logic, no page or network code
 src/fhir.js             FHIR search and export, CSV import and export
 src/app.js              interface
+try.html                guided user test beside the live page
 data/                   synthetic clinicians and invented course records
 scripts/snapshot.py     saves clinicians from the sandbox
 test/                   tests covering the rules, dates, statuses and exports
