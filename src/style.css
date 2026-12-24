@@ -391,7 +391,7 @@ main {
 .quiet {
   border: 0 !important;
   background: none !important;
-  padding: 0 !important;
+  padding: 5px 0 !important;
   text-decoration: underline;
   color: var(--blue) !important;
   font-weight: 400 !important;
@@ -544,9 +544,9 @@ header::after {
 }
 @media (max-width: 640px) {
   header::after {
-    right: -90px;
-    max-width: none;
-    opacity: 0.14;
+    top: 20px;
+    bottom: auto;
+    width: min(29vw, 120px);
   }
 
   .desk {
