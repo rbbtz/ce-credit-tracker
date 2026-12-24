@@ -1,0 +1,154 @@
+/* The test sits beside the real tracker, so nobody has to switch windows. */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  height: 100vh;
+  background: #dc0a17;
+  color: #fff;
+  font:
+    500 17px / 1.45 "Host Grotesk",
+    system-ui,
+    sans-serif;
+}
+main {
+  padding: 28px;
+  overflow-y: auto;
+}
+iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+h1 {
+  font-size: 46px;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  margin: 0 0 20px;
+  outline: 0;
+}
+p,
+ul {
+  margin: 0 0 14px;
+}
+ul {
+  padding-left: 20px;
+}
+label,
+legend {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+  padding: 0;
+}
+input[type="text"],
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: 12px;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+  margin-bottom: 18px;
+}
+textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+#answers {
+  min-height: 300px;
+  font-size: 15px;
+}
+fieldset {
+  border: 0;
+  margin: 0 0 18px;
+  padding: 0;
+}
+.scale {
+  display: flex;
+}
+.scale label {
+  position: relative;
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  padding: 11px 0;
+  border: 2px solid #fff;
+  margin-right: -2px;
+  cursor: pointer;
+}
+.scale input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.scale label:has(:checked) {
+  background: #fff;
+  color: #000;
+}
+.scale label:has(:focus-visible) {
+  outline: 3px solid #000;
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  margin-top: 4px;
+}
+.move {
+  display: flex;
+  gap: 10px;
+}
+button {
+  font: inherit;
+  font-weight: 700;
+  padding: 13px 22px;
+  border: 2px solid #fff;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+#next,
+#copy {
+  background: #000;
+  border-color: #000;
+}
+button:hover {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
+button[hidden] {
+  display: none;
+}
+:focus-visible {
+  outline: 3px solid #000;
+  outline-offset: 2px;
+}
+#problem {
+  font-weight: 700;
+}
+a {
+  color: inherit;
+}
+@media (max-width: 860px) {
+  body {
+    display: block;
+    height: auto;
+  }
+  main {
+    padding: 22px 18px;
+  }
+  iframe {
+    height: 92vh;
+  }
+}
