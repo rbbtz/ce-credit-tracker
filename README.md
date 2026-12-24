@@ -6,7 +6,7 @@
 
 [![Test](https://github.com/rbbtz/ce-credit-tracker/actions/workflows/test.yml/badge.svg)](https://github.com/rbbtz/ce-credit-tracker/actions/workflows/test.yml)
 
-![Wall of clinician licenses stamped with their renewal status, under a timeline](docs/screenshot.png)
+![A ring with one wedge per license, seven of them red, above a timeline and license cards](docs/screenshot.png)
 
 The clinicians are synthetic and the course records are invented. This is a portfolio project. Do not use it to decide a real renewal.
 
@@ -50,18 +50,7 @@ A spreadsheet with a column for total hours misses all three. All three are in t
 
 ## How the design works
 
-The page looks like a wall of professional licenses, because that is what the coordinator is protecting. Status is an ink stamp on the license. Red is used only for licenses that are past due or close to it. The body type is Public Sans, the typeface made for United States government sites.
-
-### Status definitions
-
-| Status | Meaning |
-|---|---|
-| Past due | The renewal date has passed with something missing |
-| At risk | 90 days or fewer remain with something missing |
-| Topic missing | Enough hours, but a required topic or format is short |
-| Behind | Fewer hours than an even pace would give by today |
-| On pace | Not finished, and at or ahead of an even pace |
-| Ready | Every tracked requirement is met |
+The page is set like a Swiss poster: one sans serif, a strict grid, black, white and red. The ring in the header has a wedge for each license, and red wedges need attention. Red means act now, black means watch it and gray means it is fine. Every status is also written out, so nothing depends on color alone. The typeface is Host Grotesk.
 
 ## The rules
 
