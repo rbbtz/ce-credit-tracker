@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 
 const tools = existsSync('studies') ? readdirSync('studies').filter((f) => f.endsWith('.html')) : [];
 
-for (const path of ['index.html', ...tools.map((f) => `studies/${f}`)]) {
+for (const path of ['index.html', 'try.html', ...tools.map((f) => `studies/${f}`)]) {
   test(`${path} opens cleanly, fits the screen and passes accessibility checks`, async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -29,4 +29,32 @@ test('looking ahead a year puts more licenses at risk', async ({ page }) => {
   const before = await count();
   await page.locator('#ahead').fill('365');
   expect(await count()).toBeGreaterThan(before);
+});
+
+test('the guided test ends with answers to copy', async ({ page }) => {
+  await page.goto('/try.html');
+  await page.getByRole('button', { name: 'Start' }).click();
+  for (const answer of [
+    'Serena Collier, she is past due',
+    'pain and opioid hours',
+    'too much self-study',
+    '9',
+  ]) {
+    await page.locator('#answer').fill(answer);
+    await page.getByRole('radio', { name: '4' }).check({ force: true });
+    await page.getByRole('button', { name: 'Next' }).click();
+  }
+  await page.getByLabel('What is your role?').fill('Coordinator');
+  await page.getByRole('button', { name: 'Finish' }).click();
+  const text = await page.getByLabel('Your answers').inputValue();
+  expect(text.match(/probably/g)).toHaveLength(4);
+  expect(text).toContain('Ease: 4 of 5');
+  expect(text).toContain('Coordinator');
+});
+
+test('the test plan gives the answers the page really shows', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page.locator('#rows li').first()).toContainText('Serena Collier');
+  await page.locator('#ahead').fill('90');
+  await expect(page.locator('h1')).toContainText('9 of 12');
 });
