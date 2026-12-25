@@ -6,7 +6,7 @@
 
 [![Test](https://github.com/rbbtz/ce-credit-tracker/actions/workflows/test.yml/badge.svg)](https://github.com/rbbtz/ce-credit-tracker/actions/workflows/test.yml)
 
-![A ring with one wedge per license, seven of them red, above a timeline and license cards](docs/screenshot.png)
+![A ring with one wedge per license, seven of them rust, above a timeline and license cards](docs/screenshot.png)
 
 The clinicians are synthetic and the course records are invented. This is a portfolio project. Do not use it to decide a real renewal.
 
@@ -50,7 +50,9 @@ A spreadsheet with a column for total hours misses all three. All three are in t
 
 ## How the design works
 
-The page is set like a Swiss poster: one sans serif, a strict grid, black, white and red. The ring in the header has a wedge for each license, and red wedges need attention. Red means act now, black means watch it and gray means it is fine. Every status is also written out, so nothing depends on color alone. The typeface is Host Grotesk.
+The page is set like a Swiss poster: one sans serif, a strict grid, dark green, pale yellow and rust. The ring in the header has a wedge for each license, and rust wedges need attention. Rust means act now, near black means watch it and green means it is fine. Every status is also written out, so nothing depends on color alone. The typeface is Host Grotesk.
+
+The colors come from one set in _A Dictionary of Color Combinations_, which Sanzo Wada began in the 1930s. Every project of mine uses the same set.
 
 ## The rules
 

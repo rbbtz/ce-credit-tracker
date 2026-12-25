@@ -7,7 +7,7 @@ body {
   display: grid;
   grid-template-columns: 400px minmax(0, 1fr);
   height: 100vh;
-  background: #dc0a17;
+  background: #a63a22;
   color: #fff;
   font:
     500 17px / 1.45 "Host Grotesk",
@@ -53,7 +53,7 @@ textarea {
   border: 0;
   border-radius: 0;
   background: #fff;
-  color: #000;
+  color: #253122;
   margin-bottom: 18px;
 }
 textarea {
@@ -93,10 +93,10 @@ fieldset {
 }
 .scale label:has(:checked) {
   background: #fff;
-  color: #000;
+  color: #253122;
 }
 .scale label:has(:focus-visible) {
-  outline: 3px solid #000;
+  outline: 3px solid #253122;
 }
 .ends {
   display: flex;
@@ -119,19 +119,19 @@ button {
 }
 #next,
 #copy {
-  background: #000;
-  border-color: #000;
+  background: #253122;
+  border-color: #253122;
 }
 button:hover {
   background: #fff;
-  color: #000;
+  color: #253122;
   border-color: #fff;
 }
 button[hidden] {
   display: none;
 }
 :focus-visible {
-  outline: 3px solid #000;
+  outline: 3px solid #253122;
   outline-offset: 2px;
 }
 #problem {

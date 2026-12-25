@@ -111,7 +111,7 @@
     $('aheadtext').textContent = ahead
       ? `If nobody takes another course, this is the roster on ${niceDate(today)}`
       : 'Look ahead: what happens if nobody takes another course?';
-    // The ring in the header has one wedge per license. Red wedges need attention.
+    // The ring in the header has one wedge per license. Rust wedges need attention.
     const ring = document.querySelector('header').style;
     ring.setProperty('--wedge', `${360 / all.length}deg`);
     ring.setProperty('--act', `${(360 / all.length) * needs}deg`);

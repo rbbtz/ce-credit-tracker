@@ -1,14 +1,14 @@
 /* A Swiss poster: one sans serif, a strict grid, black, white and red. Red means act now, black means watch it and gray means it is fine. */
 :root {
-  --ink: #000;
-  --soft: #5a5a5a;
-  --paper: #f1f1f1;
-  --engrave: #000;
-  --line: #c9c9c9;
-  --red: #dc0a17;
-  --amber: #000;
-  --blue: #000;
-  --green: #6e6e6e;
+  --ink: #253122;
+  --soft: #55604f;
+  --paper: #edefe8;
+  --engrave: #253122;
+  --line: #c9cfc4;
+  --red: #a63a22;
+  --amber: #253122;
+  --blue: #253122;
+  --green: #437742;
   color-scheme: light;
 }
 * {
@@ -80,7 +80,7 @@ h1 {
 .line {
   background: #fff;
   padding: 14px clamp(16px, 4vw, 56px) 22px;
-  border-top: 6px solid #000;
+  border-top: 6px solid #253122;
 }
 .scroll {
   overflow-x: auto;
@@ -88,7 +88,7 @@ h1 {
 #timeline {
   position: relative;
   min-width: 900px;
-  background: linear-gradient(#000, #000) 0 24px / 100% 2px no-repeat;
+  background: linear-gradient(#253122, #253122) 0 24px / 100% 2px no-repeat;
 }
 .month {
   position: absolute;
@@ -177,7 +177,7 @@ main {
   gap: 30px;
   padding: 30px clamp(16px, 4vw, 56px) 40px;
   align-items: start;
-  border-top: 1px solid #000;
+  border-top: 1px solid #253122;
 }
 .filters {
   display: flex;
@@ -209,7 +209,7 @@ main {
   color: var(--ink);
   background: var(--paper);
   border: 0;
-  border-top: 6px solid #000;
+  border-top: 6px solid #253122;
   padding: 14px 16px 18px;
   display: flex;
   flex-direction: column;
@@ -243,9 +243,9 @@ main {
   color: var(--soft);
 }
 .license[aria-pressed="true"] {
-  background: #000;
+  background: #253122;
   color: #fff;
-  --soft: #d0d0d0;
+  --soft: #c9cfc4;
   --ink: #fff;
 }
 .license:hover {
@@ -272,7 +272,7 @@ main {
 .track i {
   display: block;
   height: 100%;
-  background: #000;
+  background: #253122;
 }
 .track u {
   position: absolute;
@@ -418,7 +418,7 @@ input[type="number"],
 select {
   width: 100%;
   padding: 9px 10px;
-  border: 2px solid #000;
+  border: 2px solid #253122;
   background: #fff;
   border-radius: 0;
 }
@@ -443,9 +443,9 @@ input[type="checkbox"] {
 }
 main button:not(.license):not(.quiet):not([data-filter]),
 .file {
-  border: 2px solid #000;
+  border: 2px solid #253122;
   background: #fff;
-  color: #000;
+  color: #253122;
   padding: 8px 15px;
   font-weight: 700;
   cursor: pointer;
@@ -453,7 +453,7 @@ main button:not(.license):not(.quiet):not([data-filter]),
 }
 main button:not(.license):not(.quiet):not([data-filter]):hover,
 .file:hover {
-  background: #ececec;
+  background: #edefe8;
 }
 .file {
   position: relative;
@@ -517,18 +517,18 @@ header::after {
   aspect-ratio: 1;
   max-width: 36vw;
   border-radius: 50%;
-  background: conic-gradient(var(--red) 0 var(--act, 0deg), #000 0);
+  background: conic-gradient(var(--red) 0 var(--act, 0deg), #253122 0);
   mask:
-    repeating-conic-gradient(#000 0 calc(var(--wedge, 30deg) - 4deg), #0000 0 var(--wedge, 30deg)),
-    radial-gradient(closest-side, #0000 0 34%, #000 34.6%);
+    repeating-conic-gradient(#253122 0 calc(var(--wedge, 30deg) - 4deg), #0000 0 var(--wedge, 30deg)),
+    radial-gradient(closest-side, #0000 0 34%, #253122 34.6%);
   mask-composite: intersect;
 }
 .license[aria-pressed="true"] .stamp:not(.s-overdue, .s-risk) {
   color: #fff;
-  -webkit-text-fill-color: #000;
+  -webkit-text-fill-color: #253122;
 }
 .license[aria-pressed="true"] .track {
-  background: #555;
+  background: #55604f;
 }
 .license[aria-pressed="true"] .track i {
   background: #fff;
@@ -552,4 +552,7 @@ header::after {
   .desk {
     grid-template-columns: 1fr;
   }
+}
+header {
+  background: #f5ecc2;
 }
